@@ -1,22 +1,17 @@
-import { useState } from "react";
 import { ArrowRightIcon, FilmIcon, GlobeIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FlipWords } from "@/components/ui/flip-words";
+import { FocusCards } from "@/components/ui/focus-cards";
 import { ParallaxHeroImages } from "@/components/ui/parallax-hero-images";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip-card";
 import { TypewriterEffectSmooth } from "@/components/ui/typewriter-effect";
 import { useCharacters, useFilmsQuery, usePlanetsQuery, useSpeciesQuery } from "@/modules/characters/hooks";
-import {
-  CharacterCard,
-  CharacterCardSkeleton,
-  CharacterErrorState,
-  CharacterModal,
-} from "@/modules/characters/components";
+import { CharacterErrorState } from "@/modules/characters/components";
 import { getPicsumUrl } from "@/modules/characters/lib/picsum";
-import { Character } from "@/modules/characters/types";
 import { useAppSelector } from "src/store/hooks";
 
 const FEATURED_COUNT = 6;
@@ -47,14 +42,6 @@ export default function HomePage() {
   const speciesQuery = useSpeciesQuery();
   const planetsQuery = usePlanetsQuery();
   const filmsQuery = useFilmsQuery();
-
-  const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handleSelectCharacter = (character: Character) => {
-    setSelectedCharacter(character);
-    setIsModalOpen(true);
-  };
 
   return (
     <div className='mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12'>
@@ -139,16 +126,19 @@ export default function HomePage() {
 
         {isError ? (
           <CharacterErrorState onRetry={refetch} />
-        ) : (
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-            {isLoading
-              ? Array.from({ length: FEATURED_COUNT }).map((_, index) => <CharacterCardSkeleton key={index} />)
-              : characters
-                .slice(0, FEATURED_COUNT)
-                .map((character) => (
-                  <CharacterCard key={character.url} character={character} onSelect={handleSelectCharacter} />
-                ))}
+        ) : isLoading ? (
+          <div className='grid grid-cols-1 gap-10 md:grid-cols-3'>
+            {Array.from({ length: FEATURED_COUNT }).map((_, index) => (
+              <Skeleton key={index} className='h-60 w-full rounded-lg md:h-96' />
+            ))}
           </div>
+        ) : (
+          <FocusCards
+            cards={characters.slice(0, FEATURED_COUNT).map((character) => ({
+              title: character.name,
+              src: getPicsumUrl(character.id, 480),
+            }))}
+          />
         )}
       </section>
 
@@ -162,8 +152,6 @@ export default function HomePage() {
         </a>
         .
       </p>
-
-      <CharacterModal character={selectedCharacter} open={isModalOpen} onOpenChange={setIsModalOpen} />
     </div>
   );
 }
