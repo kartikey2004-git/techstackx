@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
-import { Error } from "../components";
+import { AuthLayout, Error } from "../components";
 import {
   attemptRegister,
   attemptResendConfirmation,
@@ -87,7 +87,7 @@ export default function RegisterPage() {
     switch (registerStep) {
       case RegisterFormStep.Register:
         return (
-          <div className='mx-auto mt-8 w-full max-w-sm'>
+          <div className='w-full max-w-sm'>
             <Card>
               <CardHeader>
                 <CardTitle>Sign up</CardTitle>
@@ -140,7 +140,7 @@ export default function RegisterPage() {
 
       case RegisterFormStep.Resend:
         return (
-          <div className='mx-auto mt-8 w-full max-w-sm'>
+          <div className='w-full max-w-sm'>
             <Card>
               <CardContent className='flex flex-col gap-4'>
                 <p>A verification email has been sent.</p>
@@ -161,7 +161,7 @@ export default function RegisterPage() {
 
       case RegisterFormStep.Reset:
         return (
-          <div className='mx-auto mt-8 w-full max-w-sm'>
+          <div className='w-full max-w-sm'>
             <Card>
               <CardContent className='flex flex-col gap-4'>
                 <p>Still not received an email? </p>
@@ -181,5 +181,5 @@ export default function RegisterPage() {
     }
   }
 
-  return <>{renderSwitch()}</>;
+  return <AuthLayout>{renderSwitch()}</AuthLayout>;
 }

@@ -1,6 +1,6 @@
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import * as Yup from "yup";
-import { Error } from "../components";
+import { AuthLayout, Error } from "../components";
 import { attemptResetPassword } from "../store/thunks/auth";
 import { useServerError } from "src/hooks/useServerError";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -47,32 +47,34 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className='mx-auto mt-8 w-full max-w-sm'>
-      <Card>
-        <CardHeader>
-          <CardTitle>Reset password</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <FieldGroup>
-              <Field data-invalid={!!errors.password}>
-                <FieldLabel htmlFor='password'>Password</FieldLabel>
-                <Input
-                  {...register("password")}
-                  id='password'
-                  type='password'
-                  placeholder='Password'
-                  aria-invalid={!!errors.password}
-                />
-                <FieldError errors={errors.password ? [errors.password] : undefined} />
-              </Field>
+    <AuthLayout>
+      <div className='w-full max-w-sm'>
+        <Card>
+          <CardHeader>
+            <CardTitle>Reset password</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <FieldGroup>
+                <Field data-invalid={!!errors.password}>
+                  <FieldLabel htmlFor='password'>Password</FieldLabel>
+                  <Input
+                    {...register("password")}
+                    id='password'
+                    type='password'
+                    placeholder='Password'
+                    aria-invalid={!!errors.password}
+                  />
+                  <FieldError errors={errors.password ? [errors.password] : undefined} />
+                </Field>
 
-              <Button type='submit'>Reset password</Button>
-              {serverError && <Error>{serverError}</Error>}
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+                <Button type='submit'>Reset password</Button>
+                {serverError && <Error>{serverError}</Error>}
+              </FieldGroup>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </AuthLayout>
   );
 }
