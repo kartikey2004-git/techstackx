@@ -16,7 +16,7 @@ export default function useCharacterFilters(characters: Character[]) {
   const [species, setSpecies] = useState(ALL_FILTER);
   const [homeworld, setHomeworld] = useState(ALL_FILTER);
   const [film, setFilm] = useState(ALL_FILTER);
-  const [page, setPage] = useState(1);
+  const [visibleCount, setVisibleCount] = useState(CHARACTERS_PAGE_SIZE);
 
   const filterOptions = useMemo(
     () => ({
@@ -39,33 +39,33 @@ export default function useCharacterFilters(characters: Character[]) {
     });
   }, [characters, debouncedSearch, species, homeworld, film]);
 
-  const pageCount = Math.max(1, Math.ceil(filteredCharacters.length / CHARACTERS_PAGE_SIZE));
-  
-  const safePage = Math.min(page, pageCount);
-
-  const paginatedCharacters = useMemo(
-    () => filteredCharacters.slice((safePage - 1) * CHARACTERS_PAGE_SIZE, safePage * CHARACTERS_PAGE_SIZE),
-    [filteredCharacters, safePage]
+  const visibleCharacters = useMemo(
+    () => filteredCharacters.slice(0, visibleCount),
+    [filteredCharacters, visibleCount]
   );
+
+  const hasMore = visibleCount < filteredCharacters.length;
+
+  const loadMore = () => setVisibleCount((prev) => prev + CHARACTERS_PAGE_SIZE);
 
   const updateSearch = (value: string) => {
     setSearchInput(value);
-    setPage(1);
+    setVisibleCount(CHARACTERS_PAGE_SIZE);
   };
 
   const updateSpecies = (value: string) => {
     setSpecies(value);
-    setPage(1);
+    setVisibleCount(CHARACTERS_PAGE_SIZE);
   };
 
   const updateHomeworld = (value: string) => {
     setHomeworld(value);
-    setPage(1);
+    setVisibleCount(CHARACTERS_PAGE_SIZE);
   };
 
   const updateFilm = (value: string) => {
     setFilm(value);
-    setPage(1);
+    setVisibleCount(CHARACTERS_PAGE_SIZE);
   };
 
   const clearFilters = () => {
@@ -73,7 +73,7 @@ export default function useCharacterFilters(characters: Character[]) {
     setSpecies(ALL_FILTER);
     setHomeworld(ALL_FILTER);
     setFilm(ALL_FILTER);
-    setPage(1);
+    setVisibleCount(CHARACTERS_PAGE_SIZE);
   };
 
   const hasActiveFilters =
@@ -91,10 +91,9 @@ export default function useCharacterFilters(characters: Character[]) {
     filterOptions,
     hasActiveFilters,
     clearFilters,
-    page: safePage,
-    setPage,
-    pageCount,
     filteredCount: filteredCharacters.length,
-    paginatedCharacters,
+    visibleCharacters,
+    hasMore,
+    loadMore,
   };
 }
