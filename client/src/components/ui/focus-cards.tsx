@@ -3,53 +3,69 @@
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 
+type CardData = {
+  title: string;
+  src: string;
+};
+
 export const Card = React.memo(
   ({
     card,
     index,
     hovered,
     setHovered,
+    onCardClick,
   }: {
-    card: any;
+    card: CardData;
     index: number;
     hovered: number | null;
     setHovered: React.Dispatch<React.SetStateAction<number | null>>;
-  }) => (
-    <div
-      onMouseEnter={() => setHovered(index)}
-      onMouseLeave={() => setHovered(null)}
-      className={cn(
-        "rounded-lg relative bg-muted overflow-hidden h-60 md:h-96 w-full transition-all duration-300 ease-out",
-        hovered !== null && hovered !== index && "blur-sm scale-[0.98]"
-      )}
-    >
-      <img
-        src={card.src}
-        alt={card.title}
-        className="object-cover absolute inset-0"
-      />
+    onCardClick?: (index: number) => void;
+  }) => {
+    const handleKeyDown = (event: React.KeyboardEvent) => {
+      if (!onCardClick) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onCardClick(index);
+      }
+    };
+
+    return (
       <div
+        onMouseEnter={() => setHovered(index)}
+        onMouseLeave={() => setHovered(null)}
+        onClick={onCardClick ? () => onCardClick(index) : undefined}
+        onKeyDown={handleKeyDown}
+        role={onCardClick ? "button" : undefined}
+        tabIndex={onCardClick ? 0 : undefined}
+        aria-label={onCardClick ? `View details for ${card.title}` : undefined}
         className={cn(
-          "absolute inset-0 bg-black/50 flex items-end py-8 px-4 transition-opacity duration-300",
-          hovered === index ? "opacity-100" : "opacity-0"
+          "rounded-lg relative bg-muted overflow-hidden h-60 md:h-96 w-full transition-all duration-300 ease-out",
+          onCardClick && "cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          hovered !== null && hovered !== index && "blur-sm scale-[0.98]"
         )}
       >
-        <div className="text-xl md:text-2xl font-medium bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-200">
-          {card.title}
-        </div>
+        <img
+          src={card.src}
+          alt={card.title}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       </div>
-    </div>
-  )
+    );
+  }
 );
 
 Card.displayName = "Card";
 
-type Card = {
-  title: string;
-  src: string;
-};
-
-export function FocusCards({ cards }: { cards: Card[] }) {
+export function FocusCards({
+  cards,
+  onCardClick,
+}: {
+  cards: CardData[];
+  onCardClick?: (index: number) => void;
+}) {
   const [hovered, setHovered] = useState<number | null>(null);
 
   return (
@@ -61,6 +77,7 @@ export function FocusCards({ cards }: { cards: Card[] }) {
           index={index}
           hovered={hovered}
           setHovered={setHovered}
+          onCardClick={onCardClick}
         />
       ))}
     </div>

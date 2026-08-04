@@ -20,13 +20,13 @@ export default function UserMenu({ user }: UserMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Open account menu"
-        className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <Avatar name={user.username} />
+        className="rounded-full  outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Avatar name={user.username} className="bg-card border" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent>
-        <div className="flex items-center gap-3 px-2.5 py-2">
-          <Avatar name={user.username} className="size-9" />
+        <div className="flex bg-card borderitems-center gap-3 px-2.5 py-2">
+          <Avatar name={user.username} className="size-9 bg-card" />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-medium">{user.username}</span>
             <span className="truncate text-xs text-muted-foreground">{user.email}</span>

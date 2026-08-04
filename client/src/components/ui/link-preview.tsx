@@ -20,6 +20,7 @@ type LinkPreviewProps = {
   height?: number;
   quality?: number;
   layout?: string;
+  "aria-label"?: string;
 } & (
   | { isStatic: true; imageSrc: string }
   | { isStatic?: false; imageSrc?: never }
@@ -35,6 +36,7 @@ export const LinkPreview = ({
   layout = "fixed",
   isStatic = false,
   imageSrc = "",
+  "aria-label": ariaLabel,
 }: LinkPreviewProps) => {
   let src;
   if (!isStatic) {
@@ -96,8 +98,11 @@ export const LinkPreview = ({
       >
         <HoverCardPrimitive.Trigger
           onMouseMove={handleMouseMove}
-          className={cn("text-black dark:text-white", className)}
+          className={cn("text-foreground", className)}
           href={url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={ariaLabel}
         >
           {children}
         </HoverCardPrimitive.Trigger>
@@ -130,7 +135,9 @@ export const LinkPreview = ({
               >
                 <a
                   href={url}
-                  className="block p-1 bg-white border-2 border-transparent shadow rounded-xl hover:border-neutral-200 dark:hover:border-neutral-800"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block p-1 bg-popover border-2 border-transparent shadow rounded-xl hover:border-border"
                   style={{ fontSize: 0 }}
                 >
                   <img

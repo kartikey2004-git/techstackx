@@ -1,12 +1,16 @@
+import { useState } from "react";
 import { OrbitIcon } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useAppSelector } from "src/store/hooks";
 import { buttonVariants } from "@/components/ui/button";
+import { HoveredLink, Menu, MenuItem, ProductItem } from "@/components/ui/navbar-menu";
 import { cn } from "@/lib/utils";
+import { getPicsumUrl } from "@/modules/characters/lib/picsum";
 import UserMenu from "./UserMenu";
 
 export default function NavBar() {
   const { isAuth, user } = useAppSelector((state) => state.user);
+  const [activeMenuItem, setActiveMenuItem] = useState<string | null>(null);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(buttonVariants({ variant: "ghost" }), isActive && "bg-muted");
@@ -19,16 +23,21 @@ export default function NavBar() {
           Holocron
         </Link>
 
-        <div className='order-3 flex w-full items-center justify-center gap-1 sm:order-none sm:w-auto'>
-          <NavLink to='/home' className={navLinkClass}>
-            Home
-          </NavLink>
+        <Menu
+          setActive={setActiveMenuItem}
+          className='order-3 w-full sm:order-none sm:w-auto'>
+          <HoveredLink to='/home'>Home</HoveredLink>
           {isAuth && (
-            <NavLink to='/characters' className={navLinkClass}>
-              Characters
-            </NavLink>
+            <MenuItem setActive={setActiveMenuItem} active={activeMenuItem} item='Explore' to='/characters'>
+              <ProductItem
+                title='All Characters'
+                description='Search, filter, and browse every character in the archive.'
+                href='/characters'
+                src={getPicsumUrl("nav-explore", 200)}
+              />
+            </MenuItem>
           )}
-        </div>
+        </Menu>
 
         <div className='flex items-center gap-2'>
           {isAuth && user ? (
