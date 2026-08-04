@@ -7,6 +7,7 @@ import ResetPasswordPage from "./ResetPasswordPage";
 import LogoutPage from "./protected/LogoutPage";
 import RegisterPage from "./RegisterPage";
 import HealthPage from "./HealthPage";
+import CharactersPage from "./CharactersPage";
 
 export {
   ConfirmPage,
@@ -18,4 +19,5 @@ export {
   LogoutPage,
   RegisterPage,
   HealthPage,
+  CharactersPage,
 };

@@ -14,6 +14,9 @@ export default function NavBar() {
       <NavLink to='/home' className={navLinkClass}>
         Home
       </NavLink>
+      <NavLink to='/characters' className={navLinkClass}>
+        Characters
+      </NavLink>
 
       {isAuth ? (
         <div className='flex items-center gap-1'>

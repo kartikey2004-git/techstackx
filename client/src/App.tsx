@@ -12,6 +12,7 @@ import {
   LogoutPage,
   RegisterPage,
   HealthPage,
+  CharactersPage,
 } from "./pages";
 import { ProtectedRoute, NavBar } from "./components";
 import { useAppDispatch } from "./store/hooks";
@@ -39,6 +40,7 @@ export default function App() {
       <Routes>
         <Route path='/healthcheck' element={<HealthPage />} />
         <Route path='/home' element={<HomePage />} />
+        <Route path='/characters' element={<CharactersPage />} />
         <Route
           path='/account/confirm/:token'
           element={
