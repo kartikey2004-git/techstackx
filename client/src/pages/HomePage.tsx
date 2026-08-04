@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { FlipWords } from "@/components/ui/flip-words";
+import { ParallaxHeroImages } from "@/components/ui/parallax-hero-images";
+import { TypewriterEffectSmooth } from "@/components/ui/typewriter-effect";
 import { useCharacters, useFilmsQuery, usePlanetsQuery, useSpeciesQuery } from "@/modules/characters/hooks";
 import {
   CharacterCard,
@@ -11,10 +14,12 @@ import {
   CharacterErrorState,
   CharacterModal,
 } from "@/modules/characters/components";
+import { getPicsumUrl } from "@/modules/characters/lib/picsum";
 import { Character } from "@/modules/characters/types";
 import { useAppSelector } from "src/store/hooks";
 
 const FEATURED_COUNT = 6;
+const HERO_IMAGES = Array.from({ length: 8 }, (_, index) => getPicsumUrl(`hero-${index}`, 400));
 
 type StatTileProps = {
   icon: React.ReactNode;
@@ -52,18 +57,33 @@ export default function HomePage() {
 
   return (
     <div className='mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12'>
-      <section className='flex flex-col items-center gap-5 text-center'>
-        <h1 className='font-heading text-3xl font-semibold sm:text-4xl'>Explore the Star Wars galaxy</h1>
-        <p className='max-w-xl text-muted-foreground'>
-          Holocron catalogs every character from the saga — species, homeworlds, and films, searchable and
-          filterable in one place.
-        </p>
-        <Link
-          to={isAuth ? "/characters" : "/register"}
-          className={buttonVariants({ variant: "default", size: "lg", className: "gap-1.5" })}>
-          {isAuth ? "Explore characters" : "Create an account to explore"}
-          <ArrowRightIcon className='size-4' />
-        </Link>
+      <section className='relative flex flex-col items-center gap-5 overflow-hidden rounded-2xl px-4 py-16 text-center sm:py-24'>
+        <ParallaxHeroImages images={HERO_IMAGES} className='opacity-60' />
+
+        <div className='relative z-10 flex flex-col items-center gap-5'>
+          <h1 className='flex flex-wrap items-center justify-center gap-x-3 font-heading text-3xl font-semibold sm:text-4xl'>
+            <span>Explore the Star Wars</span>
+            <TypewriterEffectSmooth
+              words={[{ text: "galaxy", className: "text-foreground dark:text-foreground" }]}
+              cursorClassName='bg-primary'
+              className='my-0'
+            />
+          </h1>
+          <p className='max-w-xl text-muted-foreground'>
+            Browse every{" "}
+            <FlipWords
+              words={["character", "species", "planet", "film"]}
+              className='font-heading text-primary dark:text-primary'
+            />{" "}
+            from the saga, searchable and filterable in one place.
+          </p>
+          <Link
+            to={isAuth ? "/characters" : "/register"}
+            className={buttonVariants({ variant: "default", size: "lg", className: "gap-1.5" })}>
+            {isAuth ? "Explore characters" : "Create an account to explore"}
+            <ArrowRightIcon className='size-4' />
+          </Link>
+        </div>
       </section>
 
       <section className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
