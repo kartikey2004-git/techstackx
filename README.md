@@ -1,89 +1,189 @@
-# :rocket: MERN authentication with email verification, hooks and docker (prod/dev).
+# Holocron — a Star Wars character browser
 
-![capture du 2018-12-16 13-57-42](https://user-images.githubusercontent.com/40322270/50053751-aa653080-013a-11e9-9a8d-35a55c9042f1.png)
+**Holocron** is a searchable, filterable browser for [SWAPI](https://swapi.info)'s Star Wars character data, sitting behind a full email-verified authentication system. Browse characters, filter by species/homeworld/film, and dig into per-character details — all gated behind login, with session-based auth, Docker for dev and prod, and a typed MERN stack underneath.
 
-:warning: This repository aim to have a fast to use boilerplate. That's why the screenshot does not reflect anymore the version of the repo.
+## Project Overview
 
-## :star: The project if it helped you!
+This started as a MERN authentication boilerplate (email verification, password reset, server-side sessions) and grew a real feature on top: a protected `/characters` page, plus a public data-driven preview on `/home`, both built against the public [SWAPI](https://swapi.info) API.
 
-# :whale: Docker
+Target audience: developers who want a reference for wiring a non-trivial, cached, searchable data feature into an existing session-authenticated MERN app — search/filter/infinite-scroll state, a details modal with a secondary data fetch, and a tested integration path, without reaching for a second backend.
 
-Boilerplate now is fully usable with docker, it integrate the MongoDB database, the React/Redux frontend and NodeJS/Express backend.
+## Features
 
-If you do not have docker: <https://docs.docker.com/get-docker/>
+**Authentication**
 
-Docker allows to deloy the app in docker containers in one line in the CLI.
+- **Email Verification** — token-based sign-up confirmation via [Resend](https://resend.com/), with resend/cancel-and-retry flows.
+- **Password Reset** — forgot-password email flow with a time-limited reset token.
+- **Server-Side Sessions** — `express-session` + `connect-mongo`, not JWT; session persists in MongoDB.
+- **Route Guards** — authenticated users are redirected away from `/login`/`/register`; unauthenticated users are redirected to `/login` from protected routes.
+
+**Characters**
+
+- **Search** — instant, debounced search by name.
+- **Filters** — species, homeworld, and film, combinable, with active-filter chips and a one-click reset.
+- **Infinite Scroll** — loads more characters as you scroll (with a manual "Load more" fallback), rather than paged clicks.
+- **Character Modal** — height/mass/birth year/creation date/film count, plus a homeworld lookup (planet, terrain, climate, resident count) resolved from cached reference data — no extra network round-trip.
+- **Cached & Cancellable** — TanStack Query caches all SWAPI resources (people/species/planets/films) and forwards `AbortSignal` so in-flight requests are cancelled on unmount.
+
+## Tech Stack
+
+### Frontend (`client/`)
+
+- **React 18** + **Vite** — migrated off Create React App, kept the CRA-like dev experience (port 3000, `REACT_APP_*` env vars, `build/` output dir).
+- **TypeScript**
+- **Redux** (classic, not Redux Toolkit) + **React Redux** — session/user state only.
+- **TanStack Query** — SWAPI data fetching/caching.
+- **React Router v6**
+- **Tailwind CSS v4** + **shadcn/ui** (`base-nova` style) on **Base UI** primitives — dialog, select, dropdown-menu, avatar, badge, skeleton, etc.
+- **Aceternity UI** — parallax hero/scroll, typewriter/flip-words text, focus cards, floating dock, link preview, layered into the marketing-style pages (`motion`, `@tabler/icons-react`, `@radix-ui/react-hover-card`).
+- **React Hook Form** + **Yup** — form validation.
+
+### Backend (`server/`)
+
+- **Express 4** + **TypeScript**
+- **MongoDB** + **Mongoose**
+- **Passport (local strategy)** + **express-session** + **connect-mongo**
+- **Joi** — request validation
+- **bcryptjs** — password hashing
+- **Resend** — transactional email
+- **Winston** — logging
+- **helmet**, **compression**, **cors**, **express-rate-limit** — production hardening
+
+### Testing
+
+- **Vitest** + **React Testing Library** + **MSW** — client unit/integration tests (`client/src/pages/CharactersPage.test.tsx` mocks the four SWAPI endpoints and drives the card → modal → close flow).
+- **Playwright** — end-to-end smoke test (`e2e/`).
+- **CodeQL** — static security scanning (`.github/workflows/`).
+
+### Infrastructure
+
+- **Docker Compose** — separate dev (hot reload, bind mounts) and prod (Nginx-served static client, multi-stage builds) stacks.
+- **MongoDB** container in dev; **MongoDB Atlas** in the deployment guide.
+
+## Project Structure
+
+```
+techstackx/
+├── client/                       # Vite + React frontend
+│   ├── src/
+│   │   ├── api/                  # Auth API calls (axios wrappers)
+│   │   ├── components/           # Shared app components (NavBar, Footer, AuthLayout, route guards)
+│   │   │   └── ui/               # shadcn/Base UI + Aceternity primitives
+│   │   ├── hooks/                # App-wide hooks (useDebounce, useInView, useServerError)
+│   │   ├── modules/
+│   │   │   └── characters/       # The Characters feature module
+│   │   │       ├── components/   # CharacterCard, CharacterGrid, CharacterModal, FilterBar, SearchBar…
+│   │   │       ├── hooks/        # React Query hooks + useCharacters/useCharacterFilters
+│   │   │       ├── lib/          # swapi client, formatters, species-color map, constants
+│   │   │       └── types/        # SWAPI resource types
+│   │   ├── pages/                # One file per route (Home, Login, Register, Characters, Profile…)
+│   │   ├── store/                # Redux (actions/reducers/thunks) — session/user state
+│   │   └── test/                 # Vitest setup + MSW handlers/fixtures
+│   └── vite.config.ts / vitest.config.ts
+├── server/                       # Express backend
+│   ├── controllers/              # Request handlers
+│   ├── services/                 # Business logic (user, token, email, logger)
+│   ├── models/                   # Mongoose schemas (user, token, session)
+│   ├── routes/                   # Express routers
+│   ├── validations/              # Joi schemas
+│   ├── middlewares/               # Error handler
+│   └── startup/                  # Composition root (db, cors, passport, rate-limit, prod)
+├── e2e/                          # Playwright smoke tests
+├── docs/                         # LOCAL_SETUP.md, DEPLOYMENT.md
+├── docker-compose.yml            # Dev stack
+└── docker-compose.prod.yml       # Prod stack
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (see `.nvmrc`) or Docker
+- A [Resend](https://resend.com/) API key (required — the app won't start meaningfully without it)
+- Yarn (canonical package manager for this repo — see `docs/LOCAL_SETUP.md`)
+
+### Installation (Docker — recommended)
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/kartikey2004-git/techstackx.git
+   cd techstackx
+   ```
+
+2. Copy and fill in environment files:
+
+   ```bash
+   cp server.example.env server.dev.env
+   ```
+
+   Set `RESEND_API_KEY`, `SESSION_KEY`, `SENDING_EMAIL` — see [Environment variables](#environment-variables) below.
+
+3. Run the dev stack:
+
+   ```bash
+   docker compose up --build
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000).
+
+### Installation (without Docker)
+
+See [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md) for running MongoDB, the server, and the client directly — including the `.env` loading gotcha (`server/index.ts` doesn't call `dotenv.config()`, so plain `.env` files aren't picked up outside Docker without exporting the vars yourself).
 
 ## Environment variables
 
-You have to set the following environment variables in `server.dev.env` file (rename server.example.env to server.dev.env):
+Set these in `server.dev.env` (rename from `server.example.env`):
 
-- RESEND_API_KEY, the backend uses [Resend](https://resend.com/) to send emails, you can register and get a free API key from their dashboard. :warning: You cannot use the app without a key. For local development you can send from `onboarding@resend.dev` without verifying a domain, but Resend will only deliver to the email address you signed up with. For production, add and verify your own sending domain in the Resend dashboard first.
+| Variable | Description |
+|---|---|
+| `RESEND_API_KEY` | API key from [Resend](https://resend.com/) — required, the app can't send verification/reset emails without it. |
+| `SESSION_KEY` | Secret used to sign session hashes. Use a long random string. |
+| `SENDING_EMAIL` | The "from" address for confirmation/reset emails. Locally, `onboarding@resend.dev` works but only delivers to your own Resend account email; in production it must be an address on a domain you've verified with Resend. |
 
-- SESSION_KEY, it is the secret key that is used to compute the hash of sessions. It is important to use a strong key: <https://cloud.google.com/network-connectivity/docs/vpn/how-to/generating-pre-shared-key>.
+## Available Scripts
 
-- SENDING_EMAIL, the "from" address used to send confirmation/reset emails. Locally this can be `onboarding@resend.dev`; in production it must be an address on a domain you've verified with Resend (e.g. `noreply@yourdomain.com`).
+**Client** (`client/`)
 
-## Development
+- `yarn dev` — start the Vite dev server
+- `yarn build` — type-check and build for production
+- `yarn preview` — preview the production build
+- `yarn test` — run the Vitest suite once
+- `yarn test:watch` — run Vitest in watch mode
 
-in the root directory:
+**Server** (`server/`)
 
-`docker compose up --build`
+- `yarn dev` — start with `ts-node-dev` (hot reload)
+- `yarn build` — compile TypeScript + resolve path aliases
+- `yarn start` — build, then run the compiled output
 
-It supports hot reloading for both the frontend and backend.
+**E2E** (`e2e/`)
 
-## Production
+- `yarn test:e2e` — run Playwright locally (debug mode)
+- `yarn test:ci` — run Playwright headless (used in CI against the full Docker prod stack)
 
-Set `server.prod.env` and `client.prod.env` files.
+## Docs
 
-Note: `server.prod.env` is used at runtime and can be defined in docker-compose directly, `client.prod.env` is used at docker image build time, to do so we define env for the docker-compose parser through `--env-file` then pass the envs to docker build through arguments.
+| Doc | Covers |
+|---|---|
+| [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md) | Running the app without Docker, the canonical-package-manager note, the full API surface. |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deploying client (Vercel) + server (Render), including the cross-domain session-cookie fix that deployment requires and doesn't yet have applied. |
 
-in the root directory:
+## Development & Contribution
 
-`docker compose -f docker-compose.prod.yml --env-file client.prod.env up --build`
+### Code style
 
-Frontend app uses an Nginx server to deliver static files.
+- **TypeScript strict mode** on both `client/` and `server/` (`noUnusedLocals`, `strictNullChecks`, etc.) is the enforced quality gate — there's no separate ESLint/Prettier config in this repo, so `tsc --noEmit` is what CI-equivalent checking relies on.
+- Server files export named functions **and** a default object aggregating them; new server modules should follow that pattern.
+- Client feature code lives under `src/modules/<feature>/{components,hooks,lib,types}`; shared cross-feature UI stays in `src/components`.
 
-You may want to use the flag `--remove-orphans`
+### Workflow
 
-## :computer: Boilerplate
+1. Branch from `master`.
+2. Match the existing patterns in the file/folder you're touching before introducing a new one.
+3. Run `yarn tsc --noEmit`, `yarn test`, and `yarn build` in `client/` (and the server equivalents) before committing.
+4. Keep commits scoped — one logical change per commit, Conventional Commits style (`feat:`, `fix:`, `refactor:`, …).
 
-MERN Stack with advanced authentication :
+## Security
 
-- Email verification (Token Based) with resend/reset option, Login with forgot password feature.
-
-- Server side sessions.
-
-- Docker for development and production with hot reloading.
-
-- Mongodb.
-
-- Express.
-
-- React/Redux based on Create React App.
-
-- React Hooks.
-
-- Nodejs.
-
-- Typescript.
-
-- Passport-js local.
-
-- Resend API for emails.
-
-## :lock: Security
-
-This repository is scanned with snyk and code scanning from github for vulnerabilities. Do not use this code blindly, audit it first.
-
-## :information_source: How to ?
-
-- Use emails for authentication instead of usernames: <https://github.com/flaviuse/mern-authentication/issues/7>
-
-- I added a dependency but my docker container does not found it: <https://medium.com/@semur.nabiev/how-to-make-docker-compose-volumes-ignore-the-node-modules-directory-99f9ec224561> (either install the dependency in the container with the cli or reset the volume).
-
-## API
-
-### POST /user/register
-
-Possible HTTP error codes: 400, 500, 503. The 503 status is returned when the email service is unavailable.
+This repository is scanned with CodeQL for vulnerabilities.
