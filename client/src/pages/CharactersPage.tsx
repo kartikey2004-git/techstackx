@@ -2,14 +2,10 @@ import { useState } from "react";
 import { ChevronDownIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import { useCharacters, useCharacterFilters } from "@/modules/characters/hooks";
 import { CharacterGrid, CharacterModal, FilterBar, SearchBar } from "@/modules/characters/components";
-import { getPicsumUrl } from "@/modules/characters/lib/picsum";
 import { Character } from "@/modules/characters/types";
 import { useInView } from "src/hooks/useInView";
-
-const GALLERY_COUNT = 18;
 
 export default function CharactersPage() {
   const { characters, isLoading, isFetching, isError, refetch } = useCharacters();
@@ -80,11 +76,6 @@ export default function CharactersPage() {
           </Button>
         </div>
       )}
-
-      <section className="flex flex-col gap-4">
-        <h2 className="font-heading text-xl font-medium">Gallery</h2>
-        <ParallaxScroll images={characters.slice(0, GALLERY_COUNT).map((character) => getPicsumUrl(character.id, 400))} />
-      </section>
 
       <CharacterModal character={selectedCharacter} open={isModalOpen} onOpenChange={setIsModalOpen} />
     </div>

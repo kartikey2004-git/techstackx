@@ -53,7 +53,7 @@ export default function FilterBar({
       <div className="flex flex-wrap items-center gap-2">
         <Select value={species} onValueChange={(value) => onSpeciesChange(value as string)}>
           <SelectTrigger aria-label="Filter by species" className="w-40">
-            <SelectValue placeholder={`All ${FILTER_LABELS.species.toLowerCase()}`} />
+            <SelectValue>{(value: string) => (value === ALL_FILTER ? FILTER_LABELS.species : value)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_FILTER}>All species</SelectItem>
@@ -67,7 +67,7 @@ export default function FilterBar({
 
         <Select value={homeworld} onValueChange={(value) => onHomeworldChange(value as string)}>
           <SelectTrigger aria-label="Filter by homeworld" className="w-40">
-            <SelectValue placeholder={`All ${FILTER_LABELS.homeworld.toLowerCase()}`} />
+            <SelectValue>{(value: string) => (value === ALL_FILTER ? FILTER_LABELS.homeworld : value)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_FILTER}>All homeworlds</SelectItem>
@@ -81,7 +81,7 @@ export default function FilterBar({
 
         <Select value={film} onValueChange={(value) => onFilmChange(value as string)}>
           <SelectTrigger aria-label="Filter by film" className="w-48">
-            <SelectValue placeholder={`All ${FILTER_LABELS.film.toLowerCase()}s`} />
+            <SelectValue>{(value: string) => (value === ALL_FILTER ? FILTER_LABELS.film : value)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_FILTER}>All films</SelectItem>

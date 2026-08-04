@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { Loader2Icon } from "lucide-react";
 
 import CharacterCard from "./CharacterCard";
@@ -17,6 +19,15 @@ type CharacterGridProps = {
   onClearFilters?: () => void;
 };
 
+const COLUMN_COUNT = 3;
+const COLUMN_OFFSETS = [-60, 60, -60];
+
+function splitIntoColumns(characters: Character[]) {
+  const columns: Character[][] = Array.from({ length: COLUMN_COUNT }, () => []);
+  characters.forEach((character, index) => columns[index % COLUMN_COUNT].push(character));
+  return columns;
+}
+
 export default function CharacterGrid({
   characters,
   isLoading,
@@ -26,6 +37,18 @@ export default function CharacterGrid({
   onRetry,
   onClearFilters,
 }: CharacterGridProps) {
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, { damping: 25, stiffness: 120 });
+
+  // Rules of hooks are respected: this always calls useTransform exactly
+  // COLUMN_OFFSETS.length times, in the same order, every render.
+  const columnTranslateY = COLUMN_OFFSETS.map((offset) =>
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useTransform(smoothScrollProgress, [0, 1], [0, offset])
+  );
+
+  const columns = useMemo(() => splitIntoColumns(characters), [characters]);
+
   if (isError) return <CharacterErrorState onRetry={onRetry} />;
 
   if (!isLoading && characters.length === 0) {
@@ -46,13 +69,26 @@ export default function CharacterGrid({
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {isLoading
-          ? Array.from({ length: CHARACTERS_PAGE_SIZE }).map((_, index) => <CharacterCardSkeleton key={index} />)
-          : characters.map((character) => (
-              <CharacterCard key={character.url} character={character} onSelect={onSelectCharacter} />
-            ))}
-      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: CHARACTERS_PAGE_SIZE }).map((_, index) => (
+            <CharacterCardSkeleton key={index} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {columns.map((column, columnIndex) => (
+            <motion.div
+              key={columnIndex}
+              style={{ y: columnTranslateY[columnIndex] }}
+              className="flex flex-col gap-4 motion-reduce:translate-y-0">
+              {column.map((character) => (
+                <CharacterCard key={character.url} character={character} onSelect={onSelectCharacter} />
+              ))}
+            </motion.div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
