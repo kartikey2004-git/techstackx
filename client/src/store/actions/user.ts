@@ -7,6 +7,8 @@ export type User = {
   username: string;
   email: string;
   password: string;
+  isVerified?: boolean;
+  createdAt?: string;
 };
 
 export type Credentials = {

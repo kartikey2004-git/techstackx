@@ -12,6 +12,8 @@ export interface UserDocument extends Document {
   isVerified: boolean;
   isAdmin: boolean;
   expires?: Date;
+  createdAt: Date;
+  updatedAt: Date;
 
   comparePassword(password: string): boolean;
   hidePassword(): void;
@@ -51,7 +53,7 @@ const userSchema = new Schema<UserDocument>({
     required: true,
   },
   expires: { type: Date, default: dayjs().toDate(), expires: 43200 },
-});
+}, { timestamps: true });
 
 userSchema.methods.comparePassword = function (password: string) {
   return bcrypt.compareSync(password, this.password);
