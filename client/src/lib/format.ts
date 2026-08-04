@@ -9,3 +9,11 @@ export function formatDate(iso: string): string {
 
   return `${day}-${month}-${year}`
 }
+
+/** Formats an ISO date string as "Month YYYY", e.g. for "Member since" displays. */
+export function formatMonthYear(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return "Unknown"
+
+  return date.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+}

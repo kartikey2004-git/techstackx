@@ -40,7 +40,14 @@ export default function App() {
       <Routes>
         <Route path='/healthcheck' element={<HealthPage />} />
         <Route path='/home' element={<HomePage />} />
-        <Route path='/characters' element={<CharactersPage />} />
+        <Route
+          path='/characters'
+          element={
+            <ProtectedRoute>
+              <CharactersPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path='/account/confirm/:token'
           element={
