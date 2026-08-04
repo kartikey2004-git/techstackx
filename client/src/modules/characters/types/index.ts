@@ -69,9 +69,10 @@ export type Film = {
   url: string;
 };
 
-/** A Person enriched with names resolved from the species/planets reference data. */
+/** A Person enriched with names resolved from the species/planets/films reference data. */
 export type Character = Person & {
   id: string;
   speciesName: string;
   homeworldName: string;
+  filmTitles: string[];
 };
