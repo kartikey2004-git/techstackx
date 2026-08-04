@@ -5,6 +5,6 @@ import swapiKeys from "./queryKeys";
 export default function useFilmsQuery() {
   return useQuery({
     queryKey: swapiKeys.films,
-    queryFn: () => getFilms().then((res) => res.data),
+    queryFn: ({ signal }) => getFilms(signal).then((res) => res.data),
   });
 }

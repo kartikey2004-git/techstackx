@@ -5,6 +5,6 @@ import swapiKeys from "./queryKeys";
 export default function usePeopleQuery() {
   return useQuery({
     queryKey: swapiKeys.people,
-    queryFn: () => getPeople().then((res) => res.data),
+    queryFn: ({ signal }) => getPeople(signal).then((res) => res.data),
   });
 }

@@ -5,6 +5,6 @@ import swapiKeys from "./queryKeys";
 export default function useSpeciesQuery() {
   return useQuery({
     queryKey: swapiKeys.species,
-    queryFn: () => getSpecies().then((res) => res.data),
+    queryFn: ({ signal }) => getSpecies(signal).then((res) => res.data),
   });
 }

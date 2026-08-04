@@ -1,12 +1,12 @@
 import swapiClient from "./swapiClient";
 import { Film, Person, Planet, Species } from "../types";
 
-const getPeople = () => swapiClient.get<Person[]>("/people");
+const getPeople = (signal?: AbortSignal) => swapiClient.get<Person[]>("/people", { signal });
 
-const getSpecies = () => swapiClient.get<Species[]>("/species");
+const getSpecies = (signal?: AbortSignal) => swapiClient.get<Species[]>("/species", { signal });
 
-const getPlanets = () => swapiClient.get<Planet[]>("/planets");
+const getPlanets = (signal?: AbortSignal) => swapiClient.get<Planet[]>("/planets", { signal });
 
-const getFilms = () => swapiClient.get<Film[]>("/films");
+const getFilms = (signal?: AbortSignal) => swapiClient.get<Film[]>("/films", { signal });
 
 export { getPeople, getSpecies, getPlanets, getFilms };
