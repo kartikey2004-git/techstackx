@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FlipWords } from "@/components/ui/flip-words";
 import { ParallaxHeroImages } from "@/components/ui/parallax-hero-images";
+import { Tooltip } from "@/components/ui/tooltip-card";
 import { TypewriterEffectSmooth } from "@/components/ui/typewriter-effect";
 import { useCharacters, useFilmsQuery, usePlanetsQuery, useSpeciesQuery } from "@/modules/characters/hooks";
 import {
@@ -84,6 +85,21 @@ export default function HomePage() {
             <ArrowRightIcon className='size-4' />
           </Link>
         </div>
+      </section>
+
+      <section className='flex flex-col items-center gap-4 text-center'>
+        <h2 className='font-heading text-xl font-medium'>What this is all about</h2>
+        <p className='max-w-2xl text-muted-foreground'>
+          <Tooltip content="In Star Wars lore, a holocron is a crystal-based device used to store vast archives of knowledge.">
+            <span className='cursor-help underline decoration-dotted underline-offset-4'>Holocron</span>
+          </Tooltip>{" "}
+          is a browser for the Star Wars universe, built on top of{" "}
+          <Tooltip content="The Star Wars API — a free, community-maintained REST API with data on every character, planet, species, starship, and film from the saga.">
+            <span className='cursor-help underline decoration-dotted underline-offset-4'>SWAPI</span>
+          </Tooltip>
+          . Search, filter, and dig into character details — species, homeworlds, and film appearances — all in one
+          place.
+        </p>
       </section>
 
       <section className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
