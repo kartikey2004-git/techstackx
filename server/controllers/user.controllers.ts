@@ -52,7 +52,8 @@ export const postUser = async (req: Request, res: Response) => {
 
         return res.status(200).send({ message: "A verification mail has been sent." });
       } catch (error) {
-        UserService.deleteUserById(newUser._id);
+        LoggerService.log.error(error);
+        await UserService.deleteUserById(newUser);
 
         return res.status(503).send({
           message: `Impossible to send an email to ${newUser.email}, try again. Our service may be down.`,
