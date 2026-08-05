@@ -23,6 +23,8 @@ initDB();
 initProd(app);
 initRateLimit(app);
 
+app.set("trust proxy", 1); // required behind Render's proxy for secure cookies
+
 // Create session
 app.use(
   session({
@@ -30,7 +32,11 @@ app.use(
     secret: process.env.SESSION_KEY!,
     resave: false,
     saveUninitialized: false,
-    // cookie: { secure: true } when using HTTPS
+    proxy: true,
+    cookie: {
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    },
     // Store session on DB
     store: MongoStore.create({
       mongoUrl: process.env.MONGO_URI || "mongodb://localhost:27017/test",
