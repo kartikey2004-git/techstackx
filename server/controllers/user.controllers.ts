@@ -48,7 +48,7 @@ export const postUser = async (req: Request, res: Response) => {
         verificationToken.token
       );
       try {
-        EmailService.sendEmail(verificationEmail);
+        await EmailService.sendEmail(verificationEmail);
 
         return res.status(200).send({ message: "A verification mail has been sent." });
       } catch (error) {
