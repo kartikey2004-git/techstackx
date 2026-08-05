@@ -21,8 +21,8 @@ This is the path the repo is built around: hot reload for both client and server
    cp server.example.env server.dev.env
    ```
    Edit `server.dev.env`:
-   - `RESEND_API_KEY` — required, get a free key at <https://resend.com/>. Without it, register/reset emails will fail (the register flow returns HTTP 503 if the email service is unavailable).
-   - `SENDING_EMAIL` — the "from" address for those emails. Locally, use `onboarding@resend.dev` — Resend lets any account send from it without domain verification, but it will only *deliver* to the email address you signed up to Resend with, so test registration/reset flows using that same address.
+   - `BREVO_SMTP_USER` and `BREVO_SMTP_KEY` — required, get them from Brevo → SMTP & API → SMTP tab (free account at <https://www.brevo.com/>). Without them, register/reset emails will fail (the register flow returns HTTP 503 if the email service is unavailable).
+   - `SENDING_EMAIL` — the "from" address for those emails. It must be a sender you've verified in Brevo (Senders, Domains & Dedicated IPs → Senders) — Brevo rejects sends from unverified addresses.
    - `SESSION_KEY` — any long random string (used to sign the session cookie).
    - Leave `MONGO_URI=mongodb://mongo:27017/DEV`, `PORT=8081`, `HOST=localhost:3000` as-is — these match the Docker network.
 3. `client.dev.env` already works out of the box (`REACT_APP_API_URL=http://localhost:8081`) — no changes needed.
@@ -51,8 +51,11 @@ NODE_ENV=development
 MONGO_URI=mongodb://localhost:27017/DEV
 PORT=8081
 HOST=localhost:3000
-RESEND_API_KEY=<your_key>
-SENDING_EMAIL=onboarding@resend.dev
+BREVO_SMTP_HOST=smtp-relay.brevo.com
+BREVO_SMTP_PORT=587
+BREVO_SMTP_USER=<your_brevo_login_email>
+BREVO_SMTP_KEY=<your_brevo_smtp_key>
+SENDING_EMAIL=<your_verified_sender_email>
 SESSION_KEY=<random_string>
 ```
 Note: `server/index.ts` reads `process.env.*` directly — it does not call `dotenv.config()`, so a plain `.env` file won't be picked up automatically. Either export the variables in your shell before running, or run via `env $(cat .env | xargs) yarn dev` (bash) / set them in your terminal profile on Windows.

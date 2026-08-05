@@ -58,8 +58,11 @@ Environment variables (Render → Environment):
 | `NODE_ENV` | `production` |
 | `MONGO_URI` | your Atlas connection string |
 | `SESSION_KEY` | a long random string (e.g. `openssl rand -hex 32`) |
-| `RESEND_API_KEY` | your Resend API key |
-| `SENDING_EMAIL` | an address on your **verified** Resend domain (e.g. `noreply@yourdomain.com`) — `onboarding@resend.dev` will not deliver to real users |
+| `BREVO_SMTP_HOST` | `smtp-relay.brevo.com` |
+| `BREVO_SMTP_PORT` | `587` |
+| `BREVO_SMTP_USER` | your Brevo account login email |
+| `BREVO_SMTP_KEY` | your Brevo SMTP key (Brevo → SMTP & API → SMTP tab) |
+| `SENDING_EMAIL` | an address on your **verified** Brevo sender (e.g. `noreply@yourdomain.com`) |
 | `HOST` | the frontend domain, **no protocol, no trailing slash** — e.g. `your-app.vercel.app` (placeholder until Step 5) |
 
 Don't set `PORT` — Render injects it, and `server/index.ts` already reads `process.env.PORT`.

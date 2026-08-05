@@ -1,10 +1,18 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
 const host = process.env.HOST;
 const sendingEmail = process.env.SENDING_EMAIL;
 const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const transporter = nodemailer.createTransport({
+  host: process.env.BREVO_SMTP_HOST || "smtp-relay.brevo.com",
+  port: Number(process.env.BREVO_SMTP_PORT) || 587,
+  secure: false,
+  auth: {
+    user: process.env.BREVO_SMTP_USER,
+    pass: process.env.BREVO_SMTP_KEY,
+  },
+});
 
 export type EmailPayload = {
   to: string;
@@ -59,13 +67,7 @@ export const createVerificationEmail = (
 };
 
 export const sendEmail = async (email: EmailPayload) => {
-  const { data, error } = await resend.emails.send(email);
-
-  if (error) {
-    throw new Error(typeof error === "string" ? error : error.message);
-  }
-
-  return data;
+  return transporter.sendMail(email);
 };
 
 export default {

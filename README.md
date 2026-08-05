@@ -117,7 +117,7 @@ techstackx/
    cp server.example.env server.dev.env
    ```
 
-   Set `RESEND_API_KEY`, `SESSION_KEY`, `SENDING_EMAIL` — see [Environment variables](#environment-variables) below.
+   Set `BREVO_SMTP_USER`, `BREVO_SMTP_KEY`, `SESSION_KEY`, `SENDING_EMAIL` — see [Environment variables](#environment-variables) below.
 
 3. Run the dev stack:
 
@@ -137,9 +137,12 @@ Set these in `server.dev.env` (rename from `server.example.env`):
 
 | Variable | Description |
 |---|---|
-| `RESEND_API_KEY` | API key from [Resend](https://resend.com/) — required, the app can't send verification/reset emails without it. |
+| `BREVO_SMTP_HOST` | SMTP relay host, defaults to `smtp-relay.brevo.com` if unset. |
+| `BREVO_SMTP_PORT` | SMTP relay port, defaults to `587` if unset. |
+| `BREVO_SMTP_USER` | Your [Brevo](https://www.brevo.com/) account login email — required, the app can't send verification/reset emails without it. |
+| `BREVO_SMTP_KEY` | SMTP key generated in Brevo → SMTP & API → SMTP tab. |
 | `SESSION_KEY` | Secret used to sign session hashes. Use a long random string. |
-| `SENDING_EMAIL` | The "from" address for confirmation/reset emails. Locally, `onboarding@resend.dev` works but only delivers to your own Resend account email; in production it must be an address on a domain you've verified with Resend. |
+| `SENDING_EMAIL` | The "from" address for confirmation/reset emails. Must be a sender you've verified in Brevo (Senders, Domains & Dedicated IPs → Senders). |
 
 ## Available Scripts
 
